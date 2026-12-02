@@ -625,7 +625,7 @@ body.setup #setup { display: block; }
    Reads & writes go through the Apps Script web app (Api.gs), which
    calls the same functions as the 💷 Fees menu in the sheet.
    ===================================================================== */
-const APP_VERSION = '2026.12.02-2';
+const APP_VERSION = '2026.12.02-3';
 const API_URL = 'https://script.google.com/macros/s/AKfycbww1PVqw1oqRHk5Hv4-HiF2npdlxnpu2CBCyIdLPtRZsBT96S9kmXNUFLxAUHhf2r9T/exec';
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1krivueWr3l_Zc-q10wXj2hVUcJT_8AH0HWP2zjTXrR0/edit';
 const CFG_KEY = 'dulfees-api';
@@ -2060,7 +2060,7 @@ function loadPdfLibs() {
 async function loadLogo() {
   if (pdfLogo !== null) return pdfLogo;
   try {
-    const b = await (await fetch('icon-192.png')).blob();
+    const b = await (await fetch('crest.png')).blob();
     pdfLogo = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(''); r.readAsDataURL(b); });
   } catch (e) { pdfLogo = ''; }
   return pdfLogo;
@@ -2181,7 +2181,7 @@ function openExport(from) {
 }
 
 /* ---------- PDF building ---------- */
-const C = { acc: [21, 84, 209], ink: [17, 17, 20], sec: [110, 110, 118], line: [226, 228, 234], band: [244, 246, 250], group: [232, 238, 251], green: [30, 140, 90], red: [208, 60, 54], orange: [214, 116, 30], purple: [110, 85, 230] };
+const C = { acc: [22, 112, 124], ink: [17, 17, 20], sec: [110, 110, 118], line: [226, 228, 234], band: [244, 246, 250], group: [226, 241, 243], green: [30, 140, 90], red: [208, 60, 54], orange: [214, 116, 30], purple: [110, 85, 230] };
 const STATE_COL = { 'Paid': C.green, 'Part paid': C.orange, 'Not paid': C.red, 'Nothing due': C.sec };
 async function buildPdf(v) {
   const { jsPDF } = window.jspdf, land = v.list === 'students' && v.detail === 'terms' || (v.list === 'left' || v.list === 'so') && v.notes;
