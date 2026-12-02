@@ -452,6 +452,38 @@ body.setup #setup { display: block; }
 .tc .v { font-size: 18px; }
 @media (max-width: 360px) { .tc .v { font-size: 16px; } .terms3 { gap: 4px; } }
 .pills .pill { white-space: normal; line-height: 1.15; overflow-wrap: anywhere; }
+
+/* ---------- bank statement ---------- */
+.bk-drop { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 28px 16px; border: 2px dashed var(--chev); border-radius: 26px; background: var(--sub2); text-align: center; }
+.bk-drop b { font-size: 17px; font-weight: 800; }
+.bk-drop span { font-size: 13px; color: var(--sec); }
+.bk { padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 10px; border: 1.5px solid transparent; }
+.bk.bk-on { border-color: var(--green); }
+.bk.bk-skip .bk-desc, .bk.bk-skip .bk-amt { color: var(--sec); }
+.bk-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.bk-when { font-size: 13px; font-weight: 700; color: var(--sec); }
+.bk-type { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: var(--fill); margin-left: 4px; letter-spacing: .3px; }
+.bk-amt { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bk-desc { font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.bk-line { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--sep); padding-top: 10px; }
+.bk-stat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.bk-stat .tag { height: 22px; font-size: 11px; }
+.bk-hint { flex-basis: 100%; font-size: 12px; color: var(--sec); line-height: 1.35; }
+.bk-who { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; background: var(--sheet); border-radius: 18px; padding: 8px 14px 8px 8px; text-align: left; color: var(--acc); }
+.bk-who .main { flex: 1; min-width: 0; color: var(--label); }
+.bk-who .t { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-who .s { font-size: 12px; color: var(--sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-who .badge { width: 38px; height: 38px; }
+.bk-who.empty .t { color: var(--acc); }
+.bk-row { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.bk-pay { flex: 1; font-size: 12px; color: var(--sec); }
+.bk-money { flex: 1; } .bk-money .in { height: 44px; background: var(--sheet); }
+.bk-acts { display: flex; justify-content: flex-end; margin-top: -4px; }
+.bk-acts button { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--acc); padding: 6px 2px; }
+.bk-pick .search, .bk-pick .res { background: var(--sheet); }
+.bk-chips { margin: 0 -16px; padding: 2px 16px 4px; }
+.sheet .chips button { background: var(--sub2); border-color: transparent; }
+.sheet .chips button[aria-pressed="true"] { background: var(--acc); }
 </style>
 </head>
 <body>
@@ -474,6 +506,7 @@ body.setup #setup { display: block; }
   <!-- ================= STUDENTS ================= -->
   <section class="view" id="view-students" aria-label="Students">
     <div class="nav"><div class="ctitle">Students</div><div class="icons">
+      <button class="tb press exportBtn" onclick="openExport('students')" aria-label="Export PDF"></button>
       <button class="tb press searchBtn" onclick="toggleSearch('stu')" aria-label="Search students"></button>
       <button class="tb press filterBtn stuFilter" onclick="toggleMenu('stuMenu', this)" aria-label="Filter by year"></button>
       <button class="tb press addBtn" onclick="openAddStudent()" aria-label="Add student"></button></div></div>
@@ -481,7 +514,8 @@ body.setup #setup { display: block; }
     <div class="scroll"><div class="page">
       <header class="hero-head"><h1>Students</h1><p id="stuSub">&nbsp;</p></header>
       <div class="toolbar"><span></span><div class="icons">
-        <button class="tb press searchBtn" onclick="toggleSearch('stu')" aria-label="Search students"></button>
+        <button class="tb press exportBtn" onclick="openExport('students')" aria-label="Export PDF"></button>
+      <button class="tb press searchBtn" onclick="toggleSearch('stu')" aria-label="Search students"></button>
         <button class="tb press filterBtn stuFilter" onclick="toggleMenu('stuMenu', this)" aria-label="Filter by year"></button>
         <button class="tb press addBtn" onclick="openAddStudent()" aria-label="Add student"></button></div></div>
       <label class="search" id="stuSearch"><span class="sIco"></span><input type="search" placeholder="Name, year or date of birth" oninput="stuQuery=this.value;renderStudents()" autocomplete="off"><button onclick="toggleSearch('stu')" aria-label="Clear search" class="xBtn"></button></label>
@@ -493,12 +527,16 @@ body.setup #setup { display: block; }
   <!-- ================= PAYMENTS ================= -->
   <section class="view" id="view-payments" aria-label="Payments">
     <div class="nav"><div class="ctitle">Payments</div><div class="icons">
+      <button class="tb press bankBtn" onclick="openBank()" aria-label="Import bank statement"></button>
+      <button class="tb press exportBtn" onclick="openExport('payments')" aria-label="Export PDF"></button>
       <button class="tb press searchBtn" onclick="toggleSearch('pay')" aria-label="Search payments"></button>
       <button class="tb press addBtn" onclick="openRecordPayment()" aria-label="Record payment"></button></div></div>
     <div class="scroll"><div class="page">
       <header class="hero-head"><h1>Payments</h1><p id="paySub">&nbsp;</p></header>
       <div class="toolbar"><span></span><div class="icons">
-        <button class="tb press searchBtn" onclick="toggleSearch('pay')" aria-label="Search payments"></button>
+        <button class="tb press bankBtn" onclick="openBank()" aria-label="Import bank statement"></button>
+      <button class="tb press exportBtn" onclick="openExport('payments')" aria-label="Export PDF"></button>
+      <button class="tb press searchBtn" onclick="toggleSearch('pay')" aria-label="Search payments"></button>
         <button class="tb press addBtn" onclick="openRecordPayment()" aria-label="Record payment"></button></div></div>
       <label class="search" id="paySearch"><span class="sIco"></span><input type="search" placeholder="Student, reference, note or amount" oninput="payQuery=this.value;renderPayments()" autocomplete="off"><button onclick="toggleSearch('pay')" aria-label="Clear search" class="xBtn"></button></label>
       <div class="chips" role="group" aria-label="Filter payments" id="payChips"></div>
@@ -509,11 +547,13 @@ body.setup #setup { display: block; }
   <!-- ================= CHASE ================= -->
   <section class="view" id="view-chase" aria-label="Chase">
     <div class="nav"><div class="ctitle">Chase</div><div class="icons">
+      <button class="tb press exportBtn" onclick="openExport('chase')" aria-label="Export PDF"></button>
       <button class="tb press copyBtn" onclick="copyChaseList()" aria-label="Copy list"></button></div></div>
     <div class="scroll"><div class="page">
       <header class="hero-head"><h1>Chase</h1><p id="chaseSub">&nbsp;</p></header>
       <div class="toolbar"><span></span><div class="icons">
-        <button class="tb press copyBtn" onclick="copyChaseList()" aria-label="Copy list"></button></div></div>
+        <button class="tb press exportBtn" onclick="openExport('chase')" aria-label="Export PDF"></button>
+      <button class="tb press copyBtn" onclick="copyChaseList()" aria-label="Copy list"></button></div></div>
       <div class="pills" role="tablist" id="chaseSeg"></div>
       <div id="chaseBody" class="stack"></div>
     </div></div>
@@ -585,7 +625,7 @@ body.setup #setup { display: block; }
    Reads & writes go through the Apps Script web app (Api.gs), which
    calls the same functions as the 💷 Fees menu in the sheet.
    ===================================================================== */
-const APP_VERSION = '2026.10.01-2';
+const APP_VERSION = '2026.12.02-2';
 const API_URL = 'https://script.google.com/macros/s/AKfycbww1PVqw1oqRHk5Hv4-HiF2npdlxnpu2CBCyIdLPtRZsBT96S9kmXNUFLxAUHhf2r9T/exec';
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1krivueWr3l_Zc-q10wXj2hVUcJT_8AH0HWP2zjTXrR0/edit';
 const CFG_KEY = 'dulfees-api';
@@ -632,6 +672,8 @@ const ICON = {
   tag: '<path d="M3 12.2V4a1 1 0 0 1 1-1h8.2l8.6 8.6a1.5 1.5 0 0 1 0 2.1l-7.1 7.1a1.5 1.5 0 0 1-2.1 0z"/><circle cx="7.8" cy="7.8" r="1.4"/>',
   note: '<path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h8M8 16h5"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  download: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/>',
+  upload: '<path d="M12 16V5M7 10l5-5 5 5"/><path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/>',
   star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9z"/>'
 };
 function ic(name, size = 20, w = 2) {
@@ -639,7 +681,7 @@ function ic(name, size = 20, w = 2) {
 }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 document.querySelectorAll('.ti').forEach((el) => { el.outerHTML = ic(el.dataset.i, +(el.dataset.s || 23), 2); });
-[['refreshBtn', 'refresh'], ['gearBtn', 'gear'], ['searchBtn', 'search'], ['filterBtn', 'filter'], ['addBtn', 'plus'], ['copyBtn', 'copy'], ['sIco', 'search'], ['xBtn', 'xcircle']].forEach(([c, i]) =>
+[['refreshBtn', 'refresh'], ['gearBtn', 'gear'], ['searchBtn', 'search'], ['filterBtn', 'filter'], ['addBtn', 'plus'], ['copyBtn', 'copy'], ['exportBtn', 'download'], ['bankBtn', 'bank'], ['sIco', 'search'], ['xBtn', 'xcircle']].forEach(([c, i]) =>
   document.querySelectorAll('.' + c).forEach((el) => { el.innerHTML = ic(i, c === 'sIco' || c === 'xBtn' ? 20 : 22); }));
 
 /* ---------- formatting ---------- */
@@ -951,7 +993,7 @@ function renderHome() {
     <div class="acts four">
       <button class="act press" onclick="openRecordPayment()">${ico('pound', 'green', 40)}<span>Payment</span></button>
       <button class="act press" onclick="openAddStudent()">${ico('userplus', 'acc', 40)}<span>Add student</span></button>
-      <button class="act press" onclick="findStudent()">${ico('search', 'teal', 40)}<span>Find</span></button>
+      <button class="act press" onclick="openBank()">${ico('bank', 'blue', 40)}<span>Bank</span></button>
       <button class="act press" onclick="chaseGo(1)">${ico('phone', 'red', 40)}<span>Chase</span></button>
     </div>
     <div class="shead"><h2>Who is on what</h2><span class="r">students</span></div>
@@ -1283,7 +1325,13 @@ function fieldHTML(f) {
   if (f.type !== 'switch' && f.label) h += `<label class="lb" for="${id}">${esc(f.label)}${f.req ? '<em>*</em>' : ''}</label>`;
   switch (f.type) {
     case 'pills':
-      h += `<input type="hidden" id="${id}"><div class="pills" data-for="${f.id}">` + f.options.map((o) => {
+      h += `<input type="hidden" id="${id}"><div class="pills${f.wrap ? ' wrap' : ''}" data-for="${f.id}">` + f.options.map((o) => {
+        const v = typeof o === 'string' ? o : o.v, l = typeof o === 'string' ? o : o.l;
+        return `<button type="button" class="pill" data-v="${esc(v)}" onclick="pickPill(this)">${esc(l)}</button>`;
+      }).join('') + '</div>';
+      break;
+    case 'multi':
+      h += `<input type="hidden" id="${id}"><div class="pills wrap" data-for="${f.id}" data-multi="1">` + f.options.map((o) => {
         const v = typeof o === 'string' ? o : o.v, l = typeof o === 'string' ? o : o.l;
         return `<button type="button" class="pill" data-v="${esc(v)}" onclick="pickPill(this)">${esc(l)}</button>`;
       }).join('') + '</div>';
@@ -1324,10 +1372,15 @@ function setV(id, v) {
   if (e.type === 'checkbox') { e.checked = !!v; return; }
   e.value = v == null ? '' : v;
   const g = document.querySelector(`.pills[data-for="${id}"]`);
-  if (g) g.querySelectorAll('.pill').forEach((b) => b.classList.toggle('on', b.dataset.v === String(v)));
+  if (g) { const on = g.dataset.multi ? String(v || '').split('|').filter(Boolean) : [String(v)]; g.querySelectorAll('.pill').forEach((b) => b.classList.toggle('on', on.includes(b.dataset.v))); }
 }
 function vals() { const o = {}; FORM.cfg.fields.forEach((f) => { o[f.id] = getV(f.id); }); return o; }
-function pickPill(b) { const id = b.parentNode.dataset.for; setV(id, b.dataset.v); formChanged(id); }
+function pickPill(b) {
+  const g = b.parentNode, id = g.dataset.for;
+  if (g.dataset.multi) { const cur = String(getV(id) || '').split('|').filter(Boolean), i = cur.indexOf(b.dataset.v); if (i >= 0) cur.splice(i, 1); else cur.push(b.dataset.v); setV(id, cur.join('|')); }
+  else setV(id, b.dataset.v);
+  formChanged(id);
+}
 function stepF(id, d) {
   const f = FORM.cfg.fields.find((x) => x.id === id);
   let n = parseInt(getV(id), 10); if (isNaN(n)) n = 0;
@@ -1352,7 +1405,7 @@ function openForm(cfg) {
   cfg.fields.forEach((f) => {
     let v = f.val;
     if ((v === undefined || v === '') && f.type === 'select' && f.ph === false && f.options.length) v = typeof f.options[0] === 'string' ? f.options[0] : f.options[0].v;
-    if (v === undefined) v = f.type === 'date' ? today : f.type === 'int' ? (f.min == null ? 1 : f.min) : f.type === 'pills' ? (typeof f.options[0] === 'string' ? f.options[0] : f.options[0].v) : '';
+    if (v === undefined) v = f.type === 'date' ? today : f.type === 'int' ? (f.min == null ? 1 : f.min) : f.type === 'multi' ? '' : f.type === 'pills' ? (typeof f.options[0] === 'string' ? f.options[0] : f.options[0].v) : '';
     setV(f.id, v);
   });
   cfg.fields.filter((f) => f.type === 'student').forEach((f) => drawPick(f.id));
@@ -1493,9 +1546,10 @@ function openStudent(id) {
    ===================================================================== */
 function openActions() {
   if (!needData()) return;
-  const A = [['openRecordPayment()', 'Payment', 'pound', 'green'], ['openAddStudent()', 'Add student', 'userplus', 'acc'], ['openBulk()', 'Paste a list', 'list', 'teal'], ['findStudent()', 'Find student', 'search', 'blue'],
-    ['chaseGo(1)', 'Chase T1', 'phone', 'red'], ['chaseGo(2)', 'Chase T2', 'phone', 'orange'], ["chaseGo('so')", 'Standing orders', 'repeat', 'purple'], ['recheckRates()', 'Re-check rates', 'refresh', 'grey']];
-  openSheet(sheetTitle('', 'Record', 'Everything saves straight to the fees sheet') + `<div class="acts four">${A.map(([fn, l, i, c]) => `<button class="act press" onclick="${fn}">${ico(i, c, 40)}<span>${l}</span></button>`).join('')}</div>`, '', true);
+  const A = [['openRecordPayment()', 'Payment', 'pound', 'green'], ['openBank()', 'Bank statement', 'bank', 'blue'], ['openAddStudent()', 'Add student', 'userplus', 'acc'],
+    ['openBulk()', 'Paste a list', 'list', 'teal'], ['findStudent()', 'Find student', 'search', 'blue'], ['openExport()', 'Export PDF', 'download', 'grey'],
+    ['chaseGo(1)', 'Chase T1', 'phone', 'red'], ['chaseGo(2)', 'Chase T2', 'phone', 'orange'], ["chaseGo('so')", 'Standing orders', 'repeat', 'purple']];
+  openSheet(sheetTitle('', 'Record', 'Everything saves straight to the fees sheet') + `<div class="acts">${A.map(([fn, l, i, c]) => `<button class="act press" onclick="${fn}">${ico(i, c, 40)}<span>${l}</span></button>`).join('')}</div>`, '', true);
 }
 function needData() {
   if (!CFG) { showSetup(); return false; }
@@ -1756,6 +1810,586 @@ function openLeft(row) {
     ],
     submit: (v) => send('updateLeft', { row: l.row, match: name, custom: v.custom.trim() === '' ? '' : r2(num(v.custom)), notes: v.notes.trim() })
   });
+}
+
+/* =====================================================================
+   Bank statement import — upload the NatWest PDF or CSV, the sheet
+   matches it (same rules as 🏦 Import Bank Statement), review, record.
+   ===================================================================== */
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+let pdfjsReady = null, BK = null;
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (pdfjsReady) return pdfjsReady;
+  pdfjsReady = new Promise((res, rej) => {
+    const el = document.createElement('script'); el.src = PDFJS + 'pdf.min.js';
+    el.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; res(window.pdfjsLib); };
+    el.onerror = () => { pdfjsReady = null; rej(new Error('Couldn’t load the PDF reader — check your connection')); };
+    document.head.appendChild(el);
+  });
+  return pdfjsReady;
+}
+async function pdfItems(buf) {
+  const lib = await loadPdfJs();
+  const doc = await lib.getDocument({ data: new Uint8Array(buf) }).promise, pages = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    const tc = await (await doc.getPage(i)).getTextContent();
+    pages.push(tc.items.filter((t) => t.str && t.str.trim()).map((t) => ({ s: t.str, x: t.transform[4], y: t.transform[5], w: t.width })));
+  }
+  return pages;
+}
+/** NatWest statement PDF → the CSV the sheet's importer reads (credits only). pages: [[{s,x,y,w}]] */
+function bankPdfToCsv(pages) {
+  const MO = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  const DATE = /^(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})$/, AMT = /^-?£?\s?[\d,]+\.\d{2}$/;
+  const out = [], q = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+  let skipped = 0;
+  pages.forEach((items) => {
+    const find = (re) => items.find((t) => re.test(t.s.trim()));
+    const hDate = find(/^date$/i), hDesc = find(/^(description|details)$/i), hIn = find(/^paid in$/i), hOut = find(/^paid out$/i), hType = find(/^type$/i);
+    if (!hDate || !hDesc || !hIn) return;
+    const top = hDate.y - 2, foot = (find(/^page \d+ of \d+$/i) || { y: -1 }).y;
+    const body = items.filter((t) => t.y < top && t.y > foot + 2);
+    const typeX = hType ? hType.x - 3 : hDesc.x - 3, descX = hDesc.x - 3, amtX = Math.min(hIn.x, hOut ? hOut.x : hIn.x) - 40;
+    const outEdge = hOut ? hOut.x : Infinity;
+    const rows = body.filter((t) => t.x < typeX && DATE.test(t.s.trim())).map((t) => ({ y: t.y, date: t.s.trim(), type: '', desc: [], inn: 0, outt: 0 }));
+    if (!rows.length) return;
+    const near = (y) => rows.reduce((b, r) => Math.abs(r.y - y) < Math.abs(b.y - y) ? r : b, rows[0]);
+    body.forEach((t) => {
+      const s = t.s.trim();
+      if (t.x < typeX) return;
+      if (t.x >= amtX && AMT.test(s)) {
+        const r = near(t.y), v = Math.abs(parseFloat(s.replace(/[£,\s]/g, '')));
+        if (t.x + t.w > outEdge) r.outt += v; else r.inn += v;
+      } else if (t.x < descX) { const r = near(t.y); if (Math.abs(r.y - t.y) < 3) r.type = s; }
+      else if (t.x < amtX) near(t.y).desc.push(t);
+    });
+    rows.forEach((r) => {
+      if (!(r.inn > 0) || r.outt > 0) { skipped++; return; }
+      const m = r.date.match(DATE), mo = MO[m[2].toLowerCase()];
+      const d = String(m[1]).padStart(2, '0') + '/' + String(mo).padStart(2, '0') + '/' + m[3];
+      const desc = r.desc.sort((a, b) => b.y - a.y || a.x - b.x).map((t) => t.s.trim()).join(' ').replace(/\s+/g, ' ').trim();
+      out.push([d, q(r.type), q(desc), r.inn.toFixed(2)].join(','));
+    });
+  });
+  return { csv: out.length ? 'Date,Type,Description,Value\n' + out.join('\n') : '', count: out.length, skipped };
+}
+
+/* ---------- step 1: pick the statement ---------- */
+function openBank() {
+  if (!needData()) return;
+  BK = null;
+  const body = sheetTitle(ico('bank', 'blue', 56), 'Bank statement', 'Upload the NatWest statement — nothing is saved until you tap Record') +
+    `<div id="bkStage">
+      <button class="bk-drop press" onclick="$('bkFile').click()">${ico('upload', 'blue', 48)}<b>Choose PDF or CSV</b><span>NatWest → Transactions → Download</span></button>
+      <input type="file" id="bkFile" accept=".pdf,.csv,.txt,application/pdf,text/csv,text/plain" class="hidden" onchange="bankFile(this.files[0]);this.value=''">
+      <details class="more"><summary>Or paste the statement text</summary>
+        <div class="stack"><textarea class="in" id="bkPaste" rows="6" placeholder="Paste the CSV or the text copied from the PDF" style="font-size:13px"></textarea>
+        <button class="btn tint press" onclick="bankText($('bkPaste').value, 'Pasted text')">Check statement</button></div></details>
+      <div class="ferr" id="bkErr"></div>
+      <ol class="card steps"><li><span>Only <b>money coming in</b> is used — the rest is ignored.</span></li><li><span>Each credit is matched to a student by name and date of birth in the reference, same as the sheet.</span></li><li><span>Anything already recorded is caught and left unticked.</span></li></ol>
+    </div>`;
+  openSheet(body, '');
+}
+function bankBusy(msg) { const s = $('bkStage'); if (s) s.innerHTML = `<div class="card"><div class="empty"><div class="spinner" style="margin:0 auto 12px"></div>${esc(msg)}</div></div>`; }
+function bankFail(msg) { openBank(); const e = $('bkErr'); if (e) { e.textContent = msg; e.classList.add('show'); } }
+async function bankFile(file) {
+  if (!file) return;
+  try {
+    if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
+      bankBusy('Reading the PDF…');
+      const r = bankPdfToCsv(await pdfItems(await file.arrayBuffer()));
+      if (!r.count) throw new Error('No money-in lines found in that PDF — is it a NatWest transactions statement?');
+      await bankText(r.csv, file.name);
+    } else await bankText(await file.text(), file.name);
+  } catch (e) { bankFail(e.message || String(e)); }
+}
+async function bankText(text, name) {
+  if (!String(text || '').trim()) return bankFail('Paste the statement first');
+  if (!navigator.onLine) return bankFail('You’re offline — matching needs the sheet');
+  bankBusy('Matching against the sheet…');
+  try {
+    const j = await callApi('POST', 'bankMatch', { text });
+    const T = j.txns || [], S2 = j.students || [], SBY = {};
+    S2.forEach((s) => { SBY[s.id] = s; });
+    T.forEach((t) => t.lines.forEach((l) => { l.on = t.status === 'match'; }));
+    BK = { T, S: S2, SBY, name, filter: 'all', pick: null };
+    bankCompute();
+    BK.filter = BK.count.todo ? 'todo' : 'all';
+    bankRender();
+  } catch (e) {
+    if (/Unknown action/i.test(e.message)) bankFail('The sheet needs the BankApi.gs update first (see setup notes).');
+    else bankFail(e.message);
+  }
+}
+
+/* ---------- step 2: review ---------- */
+const DAY = 86400000;
+/** Same rules as recompute() in the sheet's dialog. */
+function bankCompute() {
+  const { T, SBY } = BK, sumBank = {};
+  T.forEach((t) => t.lines.forEach((l) => { if (l.sid) (sumBank[l.sid] = sumBank[l.sid] || []).push({ t: t.ms, a: l.amount }); }));
+  const c = { match: 0, todo: 0, dup: 0, skip: 0, so: 0 };
+  let n = 0, tot = 0, soN = 0, soTot = 0;
+  T.forEach((t) => t.lines.forEach((l, j) => {
+    const st = SBY[l.sid]; let cls, txt, hint = '', dup = false;
+    if (st) {
+      const near = st.pays.filter((p) => Math.abs(p.t - t.ms) <= 3 * DAY);
+      if (near.some((p) => Math.abs(p.a - l.amount) < 0.01)) dup = true;
+      const nearSum = near.reduce((s, p) => s + p.a, 0);
+      if (!dup && near.length && Math.abs(nearSum - l.amount) < 0.01) dup = true;
+      const bankSum = (sumBank[l.sid] || []).filter((b) => Math.abs(b.t - t.ms) <= 3 * DAY).reduce((s, b) => s + b.a, 0);
+      if (!dup && near.length && Math.abs(nearSum - bankSum) < 0.01) dup = true;
+      const around = st.pays.filter((p) => Math.abs(p.t - t.ms) <= 14 * DAY);
+      if (around.length) hint = 'Logged: ' + around.map((p) => p.d + ' ' + m0(p.a)).join(', ');
+      else if (!dup) hint = 'Nothing logged within 2 weeks · owes ' + m0(st.owed);
+      if (st.payBy === SO) c.so++;
+    }
+    if (t.refSeen && j === 0) dup = true;
+    if (t.status === 'skip' && !l.sid) { cls = 'skip'; txt = 'Not a fee'; c.skip++; }
+    else if (dup) { cls = 'dup'; txt = 'Already recorded'; c.dup++; if (l.on && !l.forced) l.on = false; }
+    else if (!l.sid) { cls = 'none'; txt = 'No match'; c.todo++; }
+    else if (t.status === 'match') { cls = 'match'; txt = 'Matched'; c.match++; }
+    else if (t.status === 'split') { cls = 'review'; txt = 'Split? Check both'; c.todo++; }
+    else { cls = 'review'; txt = 'Check'; c.todo++; }
+    l.cls = cls; l.txt = txt; l.hint = hint;
+    if (l.on && l.sid && l.amount > 0) { n++; tot += l.amount; if (st && st.payBy === SO) { soN++; soTot += l.amount; } }
+  }));
+  c.on = n; BK.count = c; BK.n = n; BK.tot = r2(tot); BK.soN = soN; BK.soTot = r2(soTot);
+}
+const BK_COL = { match: 'green', review: 'orange', dup: 'red', skip: 'grey', none: 'grey' };
+const BK_FILTERS = [['all', 'All'], ['todo', 'To decide'], ['on', 'Ticked'], ['so', 'Standing order'], ['dup', 'Already in'], ['skip', 'Not fees']];
+function bankShows(t) {
+  const f = BK.filter, ls = t.lines;
+  if (f === 'all') return true;
+  if (f === 'on') return ls.some((l) => l.on);
+  if (f === 'todo') return ls.some((l) => l.cls === 'review' || l.cls === 'none');
+  if (f === 'dup') return ls.some((l) => l.cls === 'dup');
+  if (f === 'skip') return ls.some((l) => l.cls === 'skip');
+  if (f === 'so') return ls.some((l) => BK.SBY[l.sid] && BK.SBY[l.sid].payBy === SO);
+  return true;
+}
+function bankRender(keepScroll) {
+  const box = $('sheetBody'), top = keepScroll ? box.scrollTop : 0, c = BK.count;
+  const nums = { all: BK.T.length, todo: c.todo, on: c.on, so: c.so, dup: c.dup, skip: c.skip };
+  const list = BK.T.map((t, i) => [t, i]).filter(([t]) => bankShows(t));
+  const first = BK.T[0], last = BK.T[BK.T.length - 1];
+  let h = sheetTitle('', 'Check the statement', `${plural(BK.T.length, 'credit')}${first ? ' · ' + esc(first.date) + ' – ' + esc(last.date) : ''}`) +
+    cells([['Matched', String(c.match), 'var(--green)'], ['To decide', String(c.todo), c.todo ? 'var(--orange)' : ''], ['Already in', String(c.dup)], ['Not fees', String(c.skip)]], 'four') +
+    `<div class="chips bk-chips">${BK_FILTERS.map(([k, l]) => `<button data-v="${k}" onclick="BK.filter=this.dataset.v;bankRender()" aria-pressed="${BK.filter === k}">${l}${nums[k] ? ' · ' + nums[k] : ''}</button>`).join('')}</div>`;
+  h += list.length ? list.map(([t, i]) => bankCard(t, i)).join('') : `<div class="card"><div class="empty">Nothing here</div></div>`;
+  $('sheetBody').innerHTML = h;
+  $('sheetFoot').innerHTML = `<button class="btn tint icon press" onclick="openBank()" aria-label="Start again">${ic('refresh', 20, 2.2)}</button><button class="btn fill press" id="bkGo" onclick="bankSave()"${BK.n ? '' : ' disabled'}>${BK.n ? `Record ${BK.n} · ${money(BK.tot)}` : 'Tick payments to record'}</button>`;
+  if (keepScroll) box.scrollTop = top;
+}
+function bankCard(t, i) {
+  const main = t.lines[0];
+  const lines = t.lines.map((l, j) => bankLine(t, i, l, j)).join('');
+  return `<div class="bk card bk-${main.cls}${t.lines.some((l) => l.on) ? ' bk-on' : ''}" id="bk${i}">
+    <div class="bk-top"><div class="bk-when">${esc(t.date)}${t.type ? ` <span class="bk-type">${esc(t.type)}</span>` : ''}</div><div class="bk-amt">${money(t.amount)}</div></div>
+    <div class="bk-desc">${esc(t.desc)}</div>${lines}
+    ${main.cls !== 'skip' || main.sid ? `<div class="bk-acts"><button onclick="bankSplit(${i})">${ic('copy', 15, 2.2)}Split</button></div>` : `<div class="bk-acts"><button onclick="bankPick(${i},0)">${ic('user', 15, 2.2)}It’s a fee — pick a student</button></div>`}
+  </div>`;
+}
+function bankLine(t, i, l, j) {
+  const st = BK.SBY[l.sid], col = BK_COL[l.cls] || 'grey', picking = BK.pick && BK.pick[0] === i && BK.pick[1] === j;
+  if (l.cls === 'skip' && !l.sid && !picking) return `<div class="bk-line"><div class="bk-stat">${tag(l.txt, col)}</div></div>`;
+  const who = st ? `<button class="bk-who press" onclick="bankPick(${i},${j})">${tbadge(st.name, st.payBy === SO ? 'purple' : 'acc')}<div class="main"><div class="t">${esc(st.name)}</div><div class="s">${esc(yearLabel(st.year))}${st.dob ? ' · ' + esc(st.dob) : ''}${st.payBy === SO ? ' · SO' : ''}</div></div>${ic('edit', 16, 2.2)}</button>`
+    : `<button class="bk-who empty press" onclick="bankPick(${i},${j})">${ico('search', 'acc', 36)}<div class="main"><div class="t">Choose student</div><div class="s">${t.candidates && t.candidates.length ? plural(t.candidates.length, 'likely match', 'likely matches') : 'Search by name, year or DOB'}</div></div></button>`;
+  return `<div class="bk-line">
+    <div class="bk-stat">${tag(l.txt, col)}${j ? '<span class="mini">split</span>' : ''}${l.hint ? `<span class="bk-hint">${esc(l.hint)}</span>` : ''}</div>
+    ${picking ? bankPicker(t, i, j) : who}
+    <div class="bk-row">
+      ${t.lines.length > 1 ? `<div class="money bk-money"><span>£</span><input class="in" inputmode="decimal" value="${l.amount}" onchange="bankAmt(${i},${j},this.value)"></div>` : `<div class="bk-pay">${st && st.payBy === SO ? 'Records as Standing order' : 'Records as Bank transfer'}</div>`}
+      ${j ? `<button class="tb press" onclick="bankUnsplit(${i},${j})" aria-label="Remove split">${ic('trash', 18, 2.2)}</button>` : ''}
+      <label class="sw" aria-label="Record this"><input type="checkbox"${l.on ? ' checked' : ''}${l.sid ? '' : ' disabled'} onchange="bankTick(${i},${j},this.checked)"><span></span></label>
+    </div></div>`;
+}
+function bankPicker(t, i, j) {
+  const likely = (t.candidates || []).map((c) => BK.SBY[c.id]).filter(Boolean);
+  return `<div class="pick bk-pick"><label class="search show"><span class="sIco">${ic('search', 20)}</span><input id="bkq" type="text" enterkeyhint="search" placeholder="Name, year or date of birth" autocomplete="off" oninput="bankSearch(this.value)"><button onclick="BK.pick=null;bankRender(true)" aria-label="Cancel">${ic('xcircle', 20)}</button></label>
+    <div class="res" id="bkr">${bankOpts(likely, 'Likely')}</div></div>`;
+}
+function bankOpts(list, head) {
+  if (!list.length) return '<div class="empty" style="padding:14px">No students found</div>';
+  return (head ? `<div class="mlabel" style="padding:8px 14px 2px;font-size:12px;font-weight:700;color:var(--sec)">${head}</div>` : '') +
+    list.map((s) => `<button class="row" data-id="${esc(s.id)}" onclick="bankChoose(this.dataset.id)">${tbadge(s.name, s.payBy === SO ? 'purple' : 'acc')}<div class="main"><div class="t">${esc(s.name)}</div><div class="s">${esc(yearLabel(s.year))} · ${esc(s.dob || '—')}${s.payBy === SO ? ' · SO' : ''}</div></div><div class="right"><b style="font-size:14px;color:${s.owed > 0.005 ? 'var(--red)' : 'var(--green)'}">${s.owed > 0.005 ? m0(s.owed) : 'Paid'}</b></div></button>`).join('');
+}
+function bankSearch(q) {
+  const terms = String(q || '').trim().toLowerCase().split(/\s+/).filter(Boolean), [i] = BK.pick;
+  if (!terms.length) { $('bkr').innerHTML = bankOpts((BK.T[i].candidates || []).map((c) => BK.SBY[c.id]).filter(Boolean), 'Likely'); return; }
+  const list = BK.S.filter((s) => { const hay = `${s.name} ${s.dob} ${yearLabel(s.year)} y${s.year}`.toLowerCase(); return terms.every((t) => hay.includes(t)); }).slice(0, 12);
+  $('bkr').innerHTML = bankOpts(list);
+}
+function bankPick(i, j) { BK.pick = [i, j]; bankRender(true); const q = $('bkq'); if (q) { q.focus({ preventScroll: true }); $('bk' + i).scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+function bankChoose(id) { const [i, j] = BK.pick, l = BK.T[i].lines[j]; l.sid = id; l.on = true; l.forced = false; BK.pick = null; bankCompute(); bankRender(true); }
+function bankTick(i, j, on) { const l = BK.T[i].lines[j]; l.on = on; l.forced = on; bankCompute(); bankRender(true); }
+function bankAmt(i, j, v) { BK.T[i].lines[j].amount = r2(num(v)); bankCompute(); bankRender(true); }
+function bankSplit(i) { const t = BK.T[i], half = r2(t.amount / 2); t.lines[0].amount = half; t.lines.push({ sid: '', amount: r2(t.amount - half), on: false }); bankCompute(); bankRender(true); }
+function bankUnsplit(i, j) { const t = BK.T[i]; t.lines.splice(j, 1); if (t.lines.length === 1) t.lines[0].amount = t.amount; BK.pick = null; bankCompute(); bankRender(true); }
+async function bankSave() {
+  const out = []; let bad = 0;
+  BK.T.forEach((t) => {
+    let sum = 0;
+    t.lines.forEach((l) => { if (l.on && l.sid && l.amount > 0) { sum += l.amount; out.push({ sid: l.sid, amount: l.amount, date: t.date, desc: t.desc, ref: t.ref, key: t.key, force: !!l.forced && l.cls === 'dup' }); } });
+    if (t.lines.length > 1 && sum > 0 && Math.abs(sum - t.amount) > 0.01) bad++;
+  });
+  if (!out.length) return;
+  const r = await confirmBox({ title: `Record ${plural(out.length, 'payment')}?`, text: `<b>${money(BK.tot)}</b> in total${BK.soN ? `<br>${plural(BK.soN, 'payment')} (${money(BK.soTot)}) go in as Standing order` : ''}${bad ? `<br><b style="color:var(--red)">${bad === 1 ? 'A split doesn’t' : bad + ' splits don’t'} add up to the bank amount</b>` : ''}`, btn: 'Record', danger: false });
+  if (!r.ok) return;
+  const go = $('bkGo'); go.disabled = true; go.innerHTML = '<span class="spinner"></span>Recording…';
+  try {
+    const j = await callApi('POST', 'bankApply', { lines: out });
+    setData(j.data, true); BK = null;
+    showDone('Payments recorded', j.msg, `<button class="btn tint press" onclick="closeSheet();switchTab('payments')">See payments</button><button class="btn fill press" onclick="closeSheet()">Done</button>`);
+  } catch (e) { go.disabled = false; go.textContent = `Record ${BK.n} · ${money(BK.tot)}`; toast(e.message); }
+}
+
+/* =====================================================================
+   Export to PDF — filter any list and get a clean A4 report
+   ===================================================================== */
+const PDF_LIBS = ['https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js'];
+let pdfLibs = null, pdfLogo = null, EXPORT_FILE = null;
+function loadPdfLibs() {
+  if (window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API.autoTable) return Promise.resolve();
+  if (pdfLibs) return pdfLibs;
+  const load = (src) => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error('Couldn’t load the PDF maker — check your connection')); document.head.appendChild(el); });
+  pdfLibs = load(PDF_LIBS[0]).then(() => load(PDF_LIBS[1])).catch((e) => { pdfLibs = null; throw e; });
+  return pdfLibs;
+}
+async function loadLogo() {
+  if (pdfLogo !== null) return pdfLogo;
+  try {
+    const b = await (await fetch('icon-192.png')).blob();
+    pdfLogo = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(''); r.readAsDataURL(b); });
+  } catch (e) { pdfLogo = ''; }
+  return pdfLogo;
+}
+// the built-in PDF font only has Latin-1 — swap or drop anything else
+const PDF_OK = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ';
+function pt(v) {
+  return String(v == null ? '' : v).replace(/−/g, '-').replace(/[✓✔]/g, '').replace(/[\u{1F000}-\u{1FFFF}☀-➿️]/gu, '')
+    .split('').filter((c) => c.charCodeAt(0) <= 255 || PDF_OK.includes(c)).join('').replace(/\s+\n/g, '\n').trim();
+}
+const pm = (n) => { n = r2(n); return Math.abs(n) < 0.005 ? '-' : (n < 0 ? '-£' : '£') + Math.abs(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+const pctOf = (p, d) => d > 0 ? Math.round(p / d * 100) + '%' : '-';
+const stuState = (s) => s.due <= 0.005 ? 'Nothing due' : s.owed <= 0.005 ? 'Paid' : s.paid > 0.005 ? 'Part paid' : 'Not paid';
+const yearsSel = (v) => String(v.years || '').split('|').filter(Boolean);
+const inYears = (y, v) => { const ys = yearsSel(v); return !ys.length || ys.includes(String(y)); };
+
+/* ---------- what goes in each list ---------- */
+const EXP_SHOW = [{ v: 'all', l: 'All' }, { v: 'owing', l: 'Owing' }, { v: 'part', l: 'Part paid' }, { v: 'none', l: 'Not paid' }, { v: 'paid', l: 'Paid up' }];
+const EXP_TERM = [{ v: 'any', l: 'Any' }, { v: '1', l: 'Owe T1' }, { v: '2', l: 'Owe T2' }, { v: 'both', l: 'Owe both' }];
+function expOnlyOpts() {
+  return [{ v: 'all', l: 'Everyone' }, { v: 'cash', l: 'Pays cash / bank' }, { v: 'so', l: 'Standing order' }, { v: 'open', l: 'Discount still open' }, { v: 'disc', l: 'Has a discount' }, { v: 'override', l: 'Custom / override' }]
+    .concat((D.lists.bands || []).map((b, i) => b ? { v: 'band' + i, l: b } : null).filter(Boolean));
+}
+function expStudents(v) {
+  const show = { all: () => true, owing: (s) => s.owed > 0.005, part: (s) => s.owed > 0.005 && s.paid > 0.005, none: (s) => s.owed > 0.005 && s.paid <= 0.005, paid: (s) => s.due > 0.005 && s.owed <= 0.005 }[v.show] || (() => true);
+  const term = { any: () => true, 1: (s) => s.t1owed > 0.005, 2: (s) => s.t2owed > 0.005, both: (s) => s.t1owed > 0.005 && s.t2owed > 0.005 }[v.term] || (() => true);
+  const o = v.only || 'all';
+  const only = o.startsWith('band') ? (s) => s.band === +o.slice(4) : ({ all: () => true, cash: (s) => !isSO(s), so: isSO, open: openDiscount, disc: (s) => s.discount > 0, override: (s) => s.basis !== 'auto' && !isSO(s) }[o] || (() => true));
+  const list = active().filter((s) => show(s) && term(s) && only(s) && inYears(s.year, v));
+  const by = { year: (a, b) => yearOrder(a.year) - yearOrder(b.year) || a.name.localeCompare(b.name), name: (a, b) => a.name.localeCompare(b.name), owed: (a, b) => b.owed - a.owed || a.name.localeCompare(b.name) }[v.sort] || ((a, b) => 0);
+  return list.sort(by);
+}
+function expPayments(v) {
+  const ms = String(v.methods || '').split('|').filter(Boolean), from = pdate(v.from), to = pdate(v.to);
+  return D.payments.filter((p) => {
+    const st = stuBy(p.sid), d = pdate(p.date);
+    if (ms.length && !ms.includes(normMethod(p.method))) return false;
+    if (v.pterm === '1' && !/1/.test(p.term)) return false;
+    if (v.pterm === '2' && !/2/.test(p.term)) return false;
+    if (from && (!d || d < from)) return false;
+    if (to && (!d || d > to)) return false;
+    return inYears(st ? st.year : p.year, v);
+  }).sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.row - b.row);
+}
+function expChase(v) {
+  return chaseList(+v.cterm || 1).filter((r) => (v.soQuiet || r.can) && inYears(r.x.year, v))
+    .sort((a, b) => v.sort === 'name' ? a.x.name.localeCompare(b.x.name) : v.sort === 'year' ? yearOrder(a.x.year) - yearOrder(b.x.year) || a.x.name.localeCompare(b.x.name) : b.owed - a.owed);
+}
+const expSO = (v) => active().filter((s) => isSO(s) && inYears(s.year, v) && (!v.behindOnly || (s.so && s.so.behind > 0.005))).sort((a, b) => yearOrder(a.year) - yearOrder(b.year) || a.name.localeCompare(b.name));
+const expLeft = (v) => (D.left || []).filter((l) => inYears(l.year, v) && (!v.owedOnly || l.final > 0.005)).sort((a, b) => (a.left || '').localeCompare(b.left || ''));
+function expRows(v) { return ({ students: expStudents, payments: expPayments, chase: expChase, so: expSO, left: expLeft }[v.list] || expStudents)(v); }
+
+/** A one-line description of the filters, printed under the title. */
+function expFilterLine(v) {
+  const ys = yearsSel(v), yl = ys.length ? ys.map(yearLabel).join(', ') : 'All years', bits = [yl];
+  const lab = (arr, k) => (arr.find((x) => x.v === k) || {}).l;
+  if (v.list === 'students') {
+    if (v.show !== 'all') bits.push(lab(EXP_SHOW, v.show));
+    if (v.term !== 'any') bits.push(lab(EXP_TERM, v.term));
+    if (v.only !== 'all') bits.push(lab(expOnlyOpts(), v.only));
+  } else if (v.list === 'payments') {
+    const ms = String(v.methods || '').split('|').filter(Boolean);
+    if (ms.length) bits.push(ms.map((m) => m === 'Bank Transfer' ? 'Bank transfer' : m === SO ? 'Standing order' : m).join(' + '));
+    if (v.pterm !== 'any') bits.push('Term ' + v.pterm);
+    if (v.from || v.to) bits.push((v.from ? isoToUk(v.from) : 'start') + ' to ' + (v.to ? isoToUk(v.to) : 'today'));
+  } else if (v.list === 'chase') { bits.push(v.soQuiet ? 'Including standing orders on track' : 'To chase'); }
+  else if (v.list === 'so' && v.behindOnly) bits.push('Behind only');
+  else if (v.list === 'left' && v.owedOnly) bits.push('Still owing only');
+  return bits.filter(Boolean).join(' · ');
+}
+function expTitle(v) { return { students: 'Student fees', payments: 'Payments received', chase: `Term ${v.cterm} chase list`, so: 'Standing orders', left: 'Left students' }[v.list]; }
+
+/* ---------- the form ---------- */
+function openExport(from) {
+  if (!needData()) return;
+  from = from || (currentTab === 'home' ? 'students' : currentTab);
+  const list = from === 'chase' ? (chaseSeg === 'so' ? 'so' : chaseSeg === 'left' ? 'left' : 'chase') : from;
+  // start from whatever is on screen
+  const sf = { owing: ['owing', 'any', 'all'], paid: ['paid', 'any', 'all'], t1: ['all', '1', 'all'], t2: ['all', '2', 'all'], open: ['all', 'any', 'open'], so: ['all', 'any', 'so'], disc: ['all', 'any', 'disc'], override: ['all', 'any', 'override'] }[stuFilter] || ['all', 'any', stuFilter.startsWith('band') ? stuFilter : 'all'];
+  const pf = { Cash: ['Cash', 'any'], Bank: ['Bank Transfer', 'any'], SO: [SO, 'any'], T1: ['', '1'], T2: ['', '2'] }[payFilter] || ['', 'any'];
+  const years = [...new Set(active().map((s) => s.year).concat((D.left || []).map((l) => l.year)))].filter(Boolean).sort((a, b) => yearOrder(a) - yearOrder(b));
+  const is = (...k) => (v) => k.includes(v.list);
+  openForm({
+    title: 'Export PDF', icon: 'download', color: 'blue', btn: 'Make PDF', sub: 'Pick a list and filter it',
+    fields: [
+      { id: 'list', label: 'List', type: 'pills', full: true, options: [{ v: 'students', l: 'Students' }, { v: 'payments', l: 'Payments' }, { v: 'chase', l: 'Chase' }, { v: 'so', l: 'Standing orders' }, { v: 'left', l: 'Left' }], val: list, wrap: true },
+      { id: 'years', label: 'Year groups (none picked = all)', type: 'multi', full: true, options: years.map((y) => ({ v: y, l: yearLabel(y) })), val: stuYear !== 'all' && from === 'students' ? stuYear : '' },
+      { id: 'show', label: 'Show', type: 'pills', full: true, options: EXP_SHOW, wrap: true, val: sf[0], show: is('students') },
+      { id: 'term', label: 'Term', type: 'pills', full: true, options: EXP_TERM, wrap: true, val: sf[1], show: is('students') },
+      { id: 'only', label: 'Only', type: 'select', ph: false, full: true, options: expOnlyOpts(), val: sf[2], show: is('students') },
+      { id: 'detail', label: 'Columns', type: 'pills', full: true, options: [{ v: 'terms', l: 'Term by term' }, { v: 'year', l: 'Year totals' }], val: 'terms', show: is('students') },
+      { id: 'cterm', label: 'Term', type: 'pills', full: true, options: [{ v: '1', l: 'Term 1' }, { v: '2', l: 'Term 2' }], val: chaseSeg === '2' ? '2' : '1', show: is('chase') },
+      { id: 'methods', label: 'Method (none picked = all)', type: 'multi', full: true, options: D.lists.methods.map((m) => ({ v: m, l: m === 'Bank Transfer' ? 'Bank' : m === SO ? 'Standing order' : m })), val: pf[0], show: is('payments') },
+      { id: 'pterm', label: 'Counted towards', type: 'pills', full: true, options: [{ v: 'any', l: 'Either term' }, { v: '1', l: 'Term 1' }, { v: '2', l: 'Term 2' }], val: pf[1], show: is('payments') },
+      { id: 'from', label: 'From', type: 'date', val: payFilter === 'week' ? ymd(new Date(today0() - 6 * 86400000)) : '', show: is('payments') },
+      { id: 'to', label: 'To', type: 'date', val: '', show: is('payments') },
+      { id: 'sort', label: 'Order', type: 'pills', full: true, options: [{ v: 'year', l: 'Year group' }, { v: 'name', l: 'Name' }, { v: 'owed', l: 'Most owed' }], val: list === 'chase' ? 'owed' : 'year', show: is('students', 'chase') },
+      { id: 'group', label: 'Group by year with subtotals', type: 'switch', full: true, val: true, show: (v) => v.list === 'students' && v.sort === 'year' },
+      { id: 'daily', label: 'Subtotal each day', type: 'switch', full: true, val: false, show: is('payments') },
+      { id: 'soQuiet', label: 'Include standing orders on track', type: 'switch', full: true, sub: 'Normally left off — they don’t need chasing', val: false, show: is('chase') },
+      { id: 'behindOnly', label: 'Only those behind', type: 'switch', full: true, val: false, show: is('so') },
+      { id: 'owedOnly', label: 'Only those still owing', type: 'switch', full: true, val: false, show: is('left') },
+      { id: 'notes', label: 'Include notes', type: 'switch', full: true, sub: 'Student notes, chase notes, payment notes', val: list === 'chase' }
+    ],
+    live: (v) => {
+      const rows = expRows(v);
+      if (!rows.length) return `<div class="impact warn"><b>Nothing matches</b> — loosen a filter.</div>`;
+      const money2 = v.list === 'payments' ? `${money(rows.reduce((t, p) => t + p.amount, 0))} received` : v.list === 'chase' ? `${money(rows.reduce((t, r) => t + r.owed, 0))} outstanding` : v.list === 'left' ? `${money(rows.reduce((t, l) => t + l.final, 0))} still owed` : `${money(rows.reduce((t, s) => t + s.owed, 0))} outstanding`;
+      return `<div class="impact good"><b>${plural(rows.length, v.list === 'payments' ? 'payment' : 'student')}</b> · ${money2}<br><span style="font-size:13px">${esc(expFilterLine(v))}</span></div>`;
+    },
+    validate: (v) => {
+      if (!expRows(v).length) return 'Nothing matches these filters';
+      if (v.list === 'payments' && v.from && v.to && v.from > v.to) return '“From” is after “To”';
+    },
+    submit: async (v) => { await loadPdfLibs(); EXPORT_FILE = await buildPdf(v); return EXPORT_FILE.name; },
+    after: () => showExport()
+  });
+}
+
+/* ---------- PDF building ---------- */
+const C = { acc: [21, 84, 209], ink: [17, 17, 20], sec: [110, 110, 118], line: [226, 228, 234], band: [244, 246, 250], group: [232, 238, 251], green: [30, 140, 90], red: [208, 60, 54], orange: [214, 116, 30], purple: [110, 85, 230] };
+const STATE_COL = { 'Paid': C.green, 'Part paid': C.orange, 'Not paid': C.red, 'Nothing due': C.sec };
+async function buildPdf(v) {
+  const { jsPDF } = window.jspdf, land = v.list === 'students' && v.detail === 'terms' || (v.list === 'left' || v.list === 'so') && v.notes;
+  const doc = new jsPDF({ orientation: land ? 'landscape' : 'portrait', unit: 'mm', format: 'a4', compress: true });
+  const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 10;
+  const s = D.settings, rows = expRows(v), title = expTitle(v), now = new Date();
+  const logo = await loadLogo();
+
+  // header
+  let y = M;
+  if (logo) { try { doc.addImage(logo, 'PNG', M, y, 14, 14); } catch (e) {} }
+  const x0 = logo ? M + 18 : M;
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.setTextColor(...C.ink); doc.text(pt(title), x0, y + 6);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...C.sec);
+  doc.text(pt(`${s.schoolName} · ${s.academicYear}`), x0, y + 11.5);
+  doc.text(pt(`${dayShort(now)} ${now.getFullYear()}, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}${myName() ? ' · ' + myName() : ''}`), W - M, y + 6, { align: 'right' });
+  doc.text(pt(expFilterLine(v)), W - M, y + 11.5, { align: 'right', maxWidth: W / 2 });
+  y += 18;
+  doc.setDrawColor(...C.acc); doc.setLineWidth(0.6); doc.line(M, y, W - M, y); y += 4;
+
+  // summary boxes
+  const boxes = expSummary(v, rows);
+  const bw = (W - 2 * M - (boxes.length - 1) * 3) / boxes.length;
+  boxes.forEach(([l, val, col], i) => {
+    const bx = M + i * (bw + 3);
+    doc.setFillColor(...C.band); doc.roundedRect(bx, y, bw, 14, 2, 2, 'F');
+    doc.setFontSize(7.5); doc.setTextColor(...C.sec); doc.setFont('helvetica', 'bold'); doc.text(pt(l).toUpperCase(), bx + 3, y + 4.8);
+    doc.setFontSize(12); doc.setTextColor(...(col || C.ink)); doc.text(pt(val), bx + 3, y + 11);
+  });
+  y += 19;
+
+  const t = expTable(v, rows);
+  doc.autoTable({
+    startY: y, margin: { left: M, right: M, top: 14, bottom: 13 }, head: [t.head], body: t.body, foot: t.foot ? [t.foot] : undefined, showFoot: 'lastPage',
+    theme: 'plain', columnStyles: t.cols,
+    styles: { font: 'helvetica', fontSize: land ? 7.6 : 8.2, cellPadding: { top: 1.6, bottom: 1.6, left: 1.6, right: 1.6 }, textColor: C.ink, lineColor: C.line, lineWidth: { bottom: 0.15 }, valign: 'middle', overflow: 'linebreak' },
+    headStyles: { fillColor: C.acc, textColor: 255, fontStyle: 'bold', fontSize: land ? 7.2 : 7.8, lineWidth: 0 },
+    footStyles: { fillColor: C.group, textColor: C.ink, fontStyle: 'bold', lineWidth: 0 },
+    alternateRowStyles: { fillColor: [250, 251, 253] },
+    didParseCell: (d) => {
+      if (d.section === 'head' && t.cols[d.column.index] && t.cols[d.column.index].halign) d.cell.styles.halign = t.cols[d.column.index].halign;
+      if (d.section === 'foot' && t.cols[d.column.index] && t.cols[d.column.index].halign) d.cell.styles.halign = t.cols[d.column.index].halign;
+      if (d.section !== 'body') return;
+      const raw = d.row.raw, meta = raw && raw._m;
+      if (meta === 'group') { d.cell.styles.fillColor = C.group; d.cell.styles.fontStyle = 'bold'; d.cell.styles.halign = 'left'; d.cell.styles.textColor = C.acc; return; }
+      if (meta === 'sub') { d.cell.styles.fillColor = C.band; d.cell.styles.fontStyle = 'bold'; d.cell.styles.textColor = C.sec; return; }
+      const k = t.keys[d.column.index], txt = String(d.cell.raw == null ? '' : (d.cell.raw.content != null ? d.cell.raw.content : d.cell.raw));
+      if (k === 'owed' && txt !== '-') { d.cell.styles.textColor = C.red; d.cell.styles.fontStyle = 'bold'; }
+      if (k === 'paid' && txt !== '-') d.cell.styles.textColor = C.green;
+      if (k === 'amount') { d.cell.styles.fontStyle = 'bold'; }
+      if (k === 'state') { const c = STATE_COL[txt.split('\n')[0]]; if (c) d.cell.styles.textColor = c; d.cell.styles.fontStyle = 'bold'; }
+      if (k === 'name') d.cell.styles.fontStyle = 'bold';
+      if (k === 'notes' || k === 'info' || k === 'dob' || k === 'idx') d.cell.styles.textColor = C.sec;
+      if (k === 'behind' && txt.startsWith('Behind')) d.cell.styles.textColor = C.red;
+      if (k === 'done') { d.cell.styles.minCellHeight = 6; }
+    },
+    didDrawCell: (d) => {
+      if (d.section === 'body' && t.keys[d.column.index] === 'done' && !(d.row.raw && d.row.raw._m)) {
+        const sz = 3.6; doc.setDrawColor(...C.sec); doc.setLineWidth(0.25); doc.rect(d.cell.x + (d.cell.width - sz) / 2, d.cell.y + (d.cell.height - sz) / 2, sz, sz);
+      }
+    },
+    didDrawPage: () => {
+      doc.setFontSize(7.5); doc.setTextColor(...C.sec); doc.setFont('helvetica', 'normal');
+      doc.text(pt(`${s.schoolName} · ${title}`), M, H - 6);
+      doc.text(`Page ${doc.internal.getCurrentPageInfo().pageNumber} of {pages}`, W - M, H - 6, { align: 'right' });
+    }
+  });
+  if (typeof doc.putTotalPages === 'function') doc.putTotalPages('{pages}');
+  const pages = doc.internal.getNumberOfPages();
+  const slug = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const ys = yearsSel(v), name = `DUL ${title}${ys.length === 1 ? ' ' + yearLabel(ys[0]) : ''} ${ymd(now)}`;
+  return { blob: doc.output('blob'), name: slug(name) + '.pdf', pages, count: rows.length, title, line: expFilterLine(v) };
+}
+function expSummary(v, rows) {
+  const sum = (f) => rows.reduce((t, x) => t + (f(x) || 0), 0);
+  if (v.list === 'payments') {
+    const by = (m) => sum((p) => normMethod(p.method) === m ? p.amount : 0);
+    return [['Payments', String(rows.length)], ['Total', pm(sum((p) => p.amount)), C.green], ['Cash', pm(by('Cash'))], ['Bank transfer', pm(by('Bank Transfer'))], ['Standing order', pm(by(SO))]];
+  }
+  if (v.list === 'chase') return [['Students', String(rows.length)], ['Due', pm(sum((r) => r.due))], ['Paid', pm(sum((r) => r.paid)), C.green], ['Outstanding', pm(sum((r) => r.owed)), C.red], ['Discount at risk', String(rows.filter((r) => r.risk).length), rows.some((r) => r.risk) ? C.orange : null]];
+  if (v.list === 'so') return [['On standing order', String(rows.length)], ['Expected a month', pm(sum((s) => s.so ? s.so.monthly : 0))], ['Collected', pm(sum((s) => s.paid)), C.green], ['Behind', String(rows.filter((s) => s.so && s.so.behind > 0.005).length), C.red], ['Missed so far', pm(sum((s) => s.so && s.so.behind > 0.005 ? s.so.behind : 0)), C.red]];
+  if (v.list === 'left') return [['Students', String(rows.length)], ['Paid', pm(sum((l) => l.paid)), C.green], ['Still owed', pm(sum((l) => l.final)), C.red]];
+  const n = (st) => rows.filter((s) => stuState(s) === st).length;
+  return [['Students', String(rows.length)], ['Due', pm(sum((s) => s.due))], ['Collected', pm(sum((s) => s.paid)), C.green], ['Outstanding', pm(sum((s) => s.owed)), C.red], ['Paid / part / none', `${n('Paid')} / ${n('Part paid')} / ${n('Not paid')}`]];
+}
+/** Builds head, body, foot and column styles for one list. */
+function expTable(v, rows) {
+  const R = { halign: 'right', cellWidth: 'wrap' }, Cn = { halign: 'center', cellWidth: 'wrap' }, Wr = { cellWidth: 'wrap' };
+  let cols = [], body = [], foot = null;
+  const col = (key, head, style) => cols.push({ key, head, style: style || {} });
+  const build = (rowObjs) => rowObjs;
+  const shortR = (l) => pt(shortRate(l || '')).replace(/^—$/, '');
+  if (v.list === 'students') {
+    const terms = v.detail === 'terms';
+    col('idx', '#', { halign: 'right', cellWidth: 7 }); col('name', 'Student', { cellWidth: terms ? 36 : 40 }); col('dob', 'DOB', Wr); col('year', 'Year', Wr); col('pays', 'Pays', Wr);
+    if (terms) { ['T1', 'T2'].forEach((T) => { col(T + 'due', T + ' due', R); col(T + 'paid', T + ' paid', R); col(T + 'owed', T + ' owed', R); }); }
+    col('due', terms ? 'Year due' : 'Due', R); col('paid', 'Paid', R); col('owed', 'Owed', R); col('state', 'Status', { cellWidth: v.notes ? 32 : 'auto' });
+    if (v.notes) col('notes', 'Notes', { cellWidth: 'auto' });
+    // re-key T1/T2 owed/paid cells so the colouring rules pick them up
+    const cellsFor = (s, i) => {
+      const r1 = shortR(s.t1rate), r2_ = s.t2due > 0.005 ? shortR(s.t2rate) : '';
+      const rates = [r1 && r1 !== 'Full rate' ? 'T1 ' + r1 : '', r2_ && r2_ !== 'Full rate' ? 'T2 ' + r2_ : ''].filter(Boolean).join(', ');
+      const info = [isSO(s) ? 'Standing order' : '', s.discount > 0 ? '-' + m0(s.discount) + ' discount' : '', s.basis !== 'auto' && !isSO(s) ? BASIS_LABEL(s.basis) : '', s.notes].filter(Boolean).join(' · ');
+      const o = { idx: i + 1, name: s.name, dob: s.dob || '', year: yearLabel(s.year).replace('Year ', 'Y'), pays: isSO(s) ? 'SO' : 'Cash',
+        T1due: pm(s.t1due), T1paid: pm(s.t1paid), T1owed: pm(s.t1owed), T2due: s.t2due > 0.005 ? pm(s.t2due) : (String(s.t1rate).startsWith('Paid in full') ? 'in T1' : '-'), T2paid: pm(s.t2paid), T2owed: pm(s.t2owed),
+        due: pm(s.due), paid: pm(s.paid), owed: pm(s.owed), state: stuState(s) + (rates ? '\n' + rates : ''), notes: info };
+      return cols.map((c) => pt(o[c.key]));
+    };
+    const group = v.sort === 'year' && v.group;
+    let i = 0, last = null;
+    const pushSub = (g) => {
+      const sub = cols.map((c) => ({ due: pm(g.reduce((t, x) => t + x.due, 0)), paid: pm(g.reduce((t, x) => t + x.paid, 0)), owed: pm(g.reduce((t, x) => t + x.owed, 0)), T1owed: pm(g.reduce((t, x) => t + x.t1owed, 0)), T2owed: pm(g.reduce((t, x) => t + x.t2owed, 0)) }[c.key] || ''));
+      sub[1] = 'Subtotal'; sub._m = 'sub'; body.push(sub);
+    };
+    rows.forEach((s) => {
+      if (group && s.year !== last) {
+        if (last !== null) pushSub(rows.filter((x) => x.year === last));
+        const g = rows.filter((x) => x.year === s.year);
+        const gr = [{ content: pt(`${yearLabel(s.year)} · ${plural(g.length, 'student')}`), colSpan: cols.length }]; gr._m = 'group'; body.push(gr); last = s.year;
+      }
+      body.push(cellsFor(s, i++));
+    });
+    if (group && last !== null) pushSub(rows.filter((x) => x.year === last));
+    const tot = (k) => pm(rows.reduce((t, x) => t + x[k], 0));
+    foot = cols.map((c) => ({ name: `Total · ${rows.length}`, T1due: tot('t1due'), T1paid: tot('t1paid'), T1owed: tot('t1owed'), T2due: tot('t2due'), T2paid: tot('t2paid'), T2owed: tot('t2owed'), due: tot('due'), paid: tot('paid'), owed: tot('owed') }[c.key] || ''));
+  } else if (v.list === 'payments') {
+    col('date', 'Date', Wr); col('name', 'Student', { cellWidth: 40 }); col('year', 'Year', Wr); col('term', 'Term', Wr); col('method', 'Method', Wr); col('ref', 'Reference', { cellWidth: 'auto' });
+    if (v.notes) col('notes', 'Notes', { cellWidth: 'auto' });
+    col('by', 'Added by', Wr); col('amount', 'Amount', R);
+    let last = null;
+    const daySub = (d) => { const g = rows.filter((p) => p.date === d), r = cols.map((c) => c.key === 'amount' ? pm(g.reduce((t, p) => t + p.amount, 0)) : c.key === 'name' ? `${dayShort(pdate(d))} · ${plural(g.length, 'payment')}` : ''); r._m = 'sub'; body.push(r); };
+    rows.forEach((p) => {
+      if (v.daily && last !== null && p.date !== last) daySub(last);
+      last = p.date;
+      const st = stuBy(p.sid), y2 = st ? st.year : p.year;
+      const o = { date: isoToUk(p.date), name: p.student, year: y2 ? yearLabel(y2).replace('Year ', 'Y') : 'Left', term: p.term || '', method: { 'Bank Transfer': 'Bank', 'Standing Order': 'SO' }[normMethod(p.method)] || normMethod(p.method), ref: p.invoice || '', notes: p.notes || '', by: p.by || '', amount: pm(p.amount) };
+      body.push(cols.map((c) => pt(o[c.key])));
+    });
+    if (v.daily && last !== null) daySub(last);
+    foot = cols.map((c) => c.key === 'amount' ? pm(rows.reduce((t, p) => t + p.amount, 0)) : c.key === 'name' ? `Total · ${plural(rows.length, 'payment')}` : '');
+  } else if (v.list === 'chase') {
+    const term = +v.cterm || 1;
+    col('idx', '#', { halign: 'right', cellWidth: 7 }); col('name', 'Student', { cellWidth: 38 }); col('year', 'Year', Wr); col('dob', 'DOB', Wr);
+    col('due', 'Due', R); col('paid', 'Paid', R); col('owed', 'Owed', R); col('pct', '%', Cn); col('info', 'Note', { cellWidth: v.notes ? 26 : 'auto' });
+    if (v.notes) col('notes', 'Chase notes', { cellWidth: 'auto' });
+    col('done', 'Done', { halign: 'center', cellWidth: 11 });
+    rows.forEach((r, i) => {
+      const n = chaseNotes(r.x, term);
+      const o = { idx: i + 1, name: r.x.name, year: yearLabel(r.x.year).replace('Year ', 'Y'), dob: r.x.dob || '', due: pm(r.due), paid: pm(r.paid), owed: pm(r.owed), pct: pctOf(r.paid, r.due),
+        info: [r.can ? '' : r.chase, !r.can ? '' : isSO(r.x) ? r.chase : '', r.risk].filter(Boolean).join('\n'), notes: n.slice(-3).join('\n'), done: '' };
+      body.push(cols.map((c) => pt(o[c.key])));
+    });
+    const tot = (k) => pm(rows.reduce((t, r) => t + r[k], 0));
+    foot = cols.map((c) => ({ name: `Total · ${rows.length}`, due: tot('due'), paid: tot('paid'), owed: tot('owed') }[c.key] || ''));
+  } else if (v.list === 'so') {
+    col('idx', '#', { halign: 'right', cellWidth: 7 }); col('name', 'Student', { cellWidth: 34 }); col('year', 'Year', Wr);
+    col('monthly', 'Monthly', R); col('plan', 'Plan', Wr); col('expected', 'Expected', R); col('paid', 'Paid', R); col('behind', 'Position', R); col('next', 'Next due', Wr); col('state', 'Status', { cellWidth: v.notes ? 24 : 'auto' });
+    if (v.notes) col('notes', 'Notes', { cellWidth: 'auto' });
+    rows.forEach((s, i) => {
+      const p = s.so;
+      const o = { idx: i + 1, name: s.name, year: yearLabel(s.year).replace('Year ', 'Y'), monthly: p ? pm(p.monthly) : '-', plan: p ? `${p.months} from ${String(p.start).slice(0, 3)}` : 'No plan', expected: p ? pm(p.expected) : '-', paid: pm(s.paid),
+        behind: p ? (p.behind > 0.005 ? 'Behind ' + pm(p.behind) : p.behind < -0.005 ? 'Ahead ' + pm(-p.behind) : 'On track') : '-', next: p && p.nextDue || '', state: p ? (p.status || '').replace(/^[^\w£]+/, '') : '', notes: s.notes || '' };
+      body.push(cols.map((c) => pt(o[c.key])));
+    });
+    foot = cols.map((c) => ({ name: `Total · ${rows.length}`, monthly: pm(rows.reduce((t, s) => t + (s.so ? s.so.monthly : 0), 0)), expected: pm(rows.reduce((t, s) => t + (s.so ? s.so.expected : 0), 0)), paid: pm(rows.reduce((t, s) => t + s.paid, 0)) }[c.key] || ''));
+  } else {
+    col('idx', '#', { halign: 'right', cellWidth: 7 }); col('name', 'Student', { cellWidth: 36 }); col('year', 'Year', Wr); col('left', 'Left', Wr);
+    col('T1due', 'T1 due', R); col('T1paid', 'T1 paid', R); col('T2due', 'T2 due', R); col('T2paid', 'T2 paid', R); col('paid', 'Paid', R); col('owed', 'Final owed', R);
+    if (v.notes) col('notes', 'Notes', { cellWidth: 'auto' });
+    rows.forEach((l, i) => {
+      const o = { idx: i + 1, name: l.first + ' ' + l.last, year: yearLabel(l.year).replace('Year ', 'Y'), left: isoToUk(l.left) || l.left || '', T1due: pm(l.t1due), T1paid: pm(l.t1paid), T2due: pm(l.t2due), T2paid: pm(l.t2paid), paid: pm(l.paid), owed: pm(l.final) + (l.custom !== '' ? '*' : ''), notes: [l.notes, l.custom !== '' ? '* set by hand' : ''].filter(Boolean).join(' · ') };
+      body.push(cols.map((c) => pt(o[c.key])));
+    });
+    foot = cols.map((c) => ({ name: `Total · ${rows.length}`, paid: pm(rows.reduce((t, l) => t + l.paid, 0)), owed: pm(rows.reduce((t, l) => t + l.final, 0)) }[c.key] || ''));
+  }
+  // paid/owed colouring keys for term columns
+  const keys = cols.map((c) => /^T[12]owed$/.test(c.key) ? 'owed' : /^T[12]paid$/.test(c.key) ? 'paid' : c.key);
+  const cs = {}; cols.forEach((c, i) => { cs[i] = c.style; });
+  return { head: cols.map((c) => c.head), body: build(body), foot: foot ? foot.map(pt) : null, cols: cs, keys };
+}
+
+/* ---------- hand the file over ---------- */
+function showExport() {
+  const f = EXPORT_FILE; if (!f) return;
+  const file = typeof File === 'function' ? new File([f.blob], f.name, { type: 'application/pdf' }) : null;
+  const canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+  const body = sheetTitle(ico('note', 'blue', 56), f.title, esc(f.line)) +
+    cells([['Rows', String(f.count)], ['Pages', String(f.pages)], ['Size', Math.max(1, Math.round(f.blob.size / 1024)) + ' KB'], ['File', f.name]]) +
+    `<p class="fsmall" style="text-align:center">${canShare ? 'Share sends it to WhatsApp, Mail, Files or Print.' : 'Download saves it to this device.'}</p>`;
+  openSheet(body, `<button class="btn tint press" onclick="exportSave()">${ic('download', 18, 2.2)}${canShare ? 'Save' : 'Download'}</button>${canShare ? `<button class="btn fill press" onclick="exportShare()">${ic('ext', 18, 2.2)}Share</button>` : `<button class="btn fill press" onclick="exportOpen()">${ic('ext', 18, 2.2)}Open</button>`}`, true);
+}
+async function exportShare() {
+  const f = EXPORT_FILE; if (!f) return;
+  try { await navigator.share({ files: [new File([f.blob], f.name, { type: 'application/pdf' })], title: f.title }); }
+  catch (e) { if (e.name !== 'AbortError') exportSave(); }
+}
+function exportSave() {
+  const f = EXPORT_FILE; if (!f) return;
+  const u = URL.createObjectURL(f.blob), a = document.createElement('a');
+  a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+  toast('Saved ' + f.name);
+}
+function exportOpen() {
+  const f = EXPORT_FILE; if (!f) return;
+  const u = URL.createObjectURL(f.blob);
+  if (!window.open(u, '_blank')) exportSave();
+  setTimeout(() => URL.revokeObjectURL(u), 120000);
 }
 
 /* =====================================================================
