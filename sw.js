@@ -9,9 +9,9 @@
  *     page switches over quietly the next time the app goes to the background.
  *   • Sheet data (Apps Script) is never cached — the app keeps its own copy for offline.
  */
-const VERSION = '2026.12.02-2';
+const VERSION = '2026.12.02-3';
 const CACHE = `dulfees-${VERSION}`;
-const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './logo.png', './icon-maskable-192.png', './icon-maskable-512.png'];
+const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './logo.png', './crest.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
